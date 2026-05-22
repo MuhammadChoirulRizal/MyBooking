@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>MyQu — Booking Kursi Venue Tanpa Antri</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  :root {
+    --primary: #10B981;
+    --primary-dark: #059669;
+    --primary-light: #34D399;
+    --accent: #F59E0B;
+    --accent-dark: #D97706;
+    --bg-dark: #0A0F0D;
+    --bg-card: #111816;
+    --bg-elevated: #1A2420;
+    --text-primary: #FFFFFF;
+    --text-secondary: #9CA3AF;
+    --text-muted: #6B7280;
+    --border: rgba(255, 255, 255, 0.08);
+    --danger: #EF4444;
+    --danger-light: rgba(239, 68, 68, 0.2);
+    --success: #10B981;
+    --success-light: rgba(16, 185, 129, 0.1);
+    --warning: #F59E0B;
+    --warning-light: rgba(245, 158, 11, 0.1);
+    --shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.4);
+    --glow: 0 0 20px rgba(16, 185, 129, 0.3);
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg-dark);
+    color: var(--text-primary);
+    overflow-x: hidden;
+  }
+
+  /* Background Effect */
+  .bg-effect {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+  }
+  .bg-orb-1 {
+    position: absolute;
+    top: -20%;
+    right: -10%;
+    width: 60%;
+    height: 60%;
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.12) 0%, transparent 70%);
+    border-radius: 50%;
+    animation: float 25s ease-in-out infinite;
+  }
+  .bg-orb-2 {
+    position: absolute;
+    bottom: -20%;
+    left: -10%;
+    width: 50%;
+    height: 50%;
+    background: radial-gradient(circle, rgba(245, 158, 11, 0.08) 0%, transparent 70%);
+    border-radius: 50%;
+    animation: float 20s ease-in-out infinite reverse;
+  }
+  @keyframes float {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(3%, 3%) scale(1.05); }
+  }
+
+  /* Navbar */
+  .navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    padding: 12px 32px;
+    background: rgba(10, 15, 13, 0.95);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .logo {
+    font-family: 'Space Grotesk', monospace;
+    font-size: 28px;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .logo span {
+    background: linear-gradient(135deg, var(--accent), #FBBF24);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+  .role-buttons {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .role-btn {
+    padding: 8px 20px;
+    border-radius: 40px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .role-btn i { margin-right: 6px; }
+  .role-btn.active {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: white;
+    border-color: transparent;
+  }
+  .role-btn[data-role="cashier"].active {
+    background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+  }
+  .role-btn[data-role="admin"].active {
+    background: linear-gradient(135deg, #8B5CF6, #6D28D9);
+  }
+  .user-badge {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 6px 16px;
+    border-radius: 40px;
+    font-size: 12px;
+  }
+
+  /* Main Content */
+  .main-content {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 100px 32px 60px;
+  }
+
+  /* Hero */
+  .hero {
+    text-align: center;
+    margin-bottom: 40px;
+    padding: 40px 20px;
+    background: linear-gradient(135deg, var(--success-light), var(--warning-light));
+    border-radius: 48px;
+    border: 1px solid var(--border);
+  }
+  .hero h1 {
+    font-size: 2.8rem;
+    font-weight: 800;
+    margin-bottom: 12px;
+  }
+  .hero p {
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+  }
+
+  /* Stats Grid */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 40px;
+  }
+  .stat-card {
+    background: var(--bg-card);
+    border-radius: 24px;
+    padding: 20px;
+    text-align: center;
+    border: 1px solid var(--border);
+    transition: all 0.3s;
+  }
+  .stat-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--primary);
+  }
+  .stat-card i {
+    font-size: 28px;
+    color: var(--primary);
+    margin-bottom: 12px;
+  }
+  .stat-number {
+    font-size: 32px;
+    font-weight: 800;
+    font-family: 'Space Grotesk', monospace;
+  }
+  .stat-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  /* Card Grid */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 24px;
+  }
+  .card {
+    background: var(--bg-card);
+    border-radius: 28px;
+    padding: 24px;
+    border: 1px solid var(--border);
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+  .card:hover {
+    transform: translateY(-5px);
+    border-color: var(--primary);
+    box-shadow: var(--shadow-lg);
+  }
+
+  /* Buttons */
+  .btn-primary {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    border: none;
+    padding: 12px 24px;
+    border-radius: 40px;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-primary:hover {
+    transform: scale(1.02);
+    box-shadow: var(--glow);
+  }
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--border);
+    padding: 10px 20px;
+    border-radius: 40px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-outline:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+  .btn-danger {
+    background: var(--danger-light);
+    border: 1px solid var(--danger);
+    color: var(--danger);
+    padding: 10px 20px;
+    border-radius: 40px;
+    cursor: pointer;
+  }
+  .btn-danger:hover {
+    background: var(--danger);
+    color: white;
+  }
+  .btn-success {
+    background: var(--success-light);
+    border: 1px solid var(--success);
+    color: var(--success);
+    padding: 10px 20px;
+    border-radius: 40px;
+    cursor: pointer;
+  }
+  .btn-success:hover {
+    background: var(--success);
+    color: white;
+  }
+  .btn-warning {
+    background: var(--warning-light);
+    border: 1px solid var(--warning);
+    color: var(--warning);
+    padding: 10px 20px;
+    border-radius: 40px;
+    cursor: pointer;
+  }
+  .btn-warning:hover {
+    background: var(--warning);
+    color: white;
+  }
+
+  /* Seat Grid */
+  .seats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin: 20px 0;
+    max-height: 320px;
+    overflow-y: auto;
+    padding: 8px;
+  }
+  .seat {
+    background: var(--bg-elevated);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 12px 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .seat:hover:not(.seat-booked) {
+    border-color: var(--primary);
+    transform: scale(1.02);
+  }
+  .seat-selected {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: white;
+  }
+  .seat-booked {
+    background: var(--danger-light);
+    border-color: var(--danger);
+    cursor: pointer;
+  }
+  .seat-booked:hover {
+    background: rgba(239, 68, 68, 0.5);
+  }
+  .seat-number {
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .seat-status {
+    font-size: 10px;
+    margin-top: 4px;
+  }
+  .seat-legend {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 16px;
+    padding: 12px;
+    background: var(--bg-elevated);
+    border-radius: 20px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    background: rgba(255, 255, 255, 0.05);
+    border: none;
+    padding: 10px 24px;
+    border-radius: 40px;
+    color: var(--text-secondary);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: white;
+  }
+  .tab-content {
+    display: none;
+  }
+  .tab-content.active {
+    display: block;
+  }
+
+  /* Venue Selector */
+  .venue-selector {
+    background: var(--bg-elevated);
+    border-radius: 24px;
+    padding: 16px;
+    margin-bottom: 24px;
+  }
+  .venue-selector select {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    padding: 12px 20px;
+    border-radius: 40px;
+    color: white;
+    font-size: 14px;
+    width: 100%;
+    cursor: pointer;
+  }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(16px);
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.show {
+    display: flex;
+  }
+  .modal {
+    background: var(--bg-card);
+    border-radius: 40px;
+    max-width: 500px;
+    width: 90%;
+    max-height: 85vh;
+    overflow-y: auto;
+    animation: slideUp 0.3s ease;
+  }
+  @keyframes slideUp {
+    from {
+      transform: translateY(30px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+  .modal-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-body {
+    padding: 24px;
+  }
+  .form-group {
+    margin-bottom: 18px;
+  }
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+  }
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    width: 100%;
+    padding: 12px 16px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    color: white;
+    font-family: inherit;
+  }
+  .time-slots {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  .time-slot {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 10px;
+    text-align: center;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .time-slot.selected {
+    background: var(--primary);
+    border-color: var(--primary);
+  }
+  .close-modal {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 24px;
+    cursor: pointer;
+  }
+
+  /* Status Badge */
+  .badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .badge-pending {
+    background: var(--warning-light);
+    color: var(--warning);
+  }
+  .badge-confirmed {
+    background: var(--success-light);
+    color: var(--success);
+  }
+  .badge-completed {
+    background: rgba(107, 114, 128, 0.2);
+    color: #9CA3AF;
+  }
+
+  /* Notifikasi Popup */
+  .notification {
+    position: fixed;
+    top: 90px;
+    right: 20px;
+    background: linear-gradient(135deg, var(--bg-elevated), var(--bg-card));
+    border-left: 4px solid var(--accent);
+    border-radius: 16px;
+    padding: 14px 18px;
+    min-width: 280px;
+    box-shadow: var(--shadow-lg);
+    z-index: 1000;
+    animation: slideRight 0.3s ease, fadeOut 4.5s ease forwards;
+    cursor: pointer;
+  }
+  @keyframes slideRight {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+  @keyframes fadeOut {
+    to { opacity: 0; visibility: hidden; }
+  }
+  .notification:hover {
+    animation-play-state: paused;
+    opacity: 1;
+    visibility: visible;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.9);
+    backdrop-filter: blur(10px);
+    padding: 12px 24px;
+    border-radius: 60px;
+    font-size: 14px;
+    font-weight: 500;
+    z-index: 1100;
+    animation: fadeUp 0.3s ease;
+    border-left: 4px solid var(--primary);
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; bottom: 0; }
+    to { opacity: 1; bottom: 30px; }
+  }
+
+  footer {
+    text-align: center;
+    padding: 32px;
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 12px;
+  }
+
+  @media (max-width: 768px) {
+    .main-content { padding: 90px 16px 40px; }
+    .hero h1 { font-size: 1.8rem; }
+    .seats-grid { grid-template-columns: repeat(3, 1fr); }
+    .notification { right: 10px; left: 10px; min-width: auto; }
+  }
+</style>
+</head>
+<body>
+<div class="bg-effect">
+  <div class="bg-orb-1"></div>
+  <div class="bg-orb-2"></div>
+</div>
+
+<nav class="navbar">
+  <div class="nav-container">
+    <div class="logo">My<span>Qu</span></div>
+    <div class="role-buttons" id="roleButtons">
+      <button class="role-btn active" data-role="customer"><i class="fas fa-user-graduate"></i> Customer</button>
+      <button class="role-btn" data-role="cashier"><i class="fas fa-store"></i> Kasir</button>
+      <button class="role-btn" data-role="admin"><i class="fas fa-crown"></i> Admin</button>
+    </div>
+    <div class="user-badge">
+      <i class="fas fa-user-circle"></i> <span id="currentRoleLabel">Customer Mode</span>
+    </div>
+  </div>
+</nav>
+
+<div class="main-content" id="appContainer"></div>
+
+<footer>
+  <p><i class="fas fa-chair"></i> MyQu | Booking Kursi Tanpa Antri | Scan QR → Pilih Kursi → Booking → Nikmati</p>
+</footer>
+
+<script>
+  // ==================== DATABASE ====================
+  let db = {
+    venues: [
+      { id: 1, name: "Kafe Pojok Kampus", location: "Gedung Pusat Lt.1", owner: "Budi", phone: "08123456789", totalSeats: 12, revenue: 0, rating: 4.8, tags: ["WiFi", "AC", "Nyaman"], icon: "☕", seatMap: {} },
+      { id: 2, name: "Kantin Teknik", location: "Fakultas Teknik", owner: "Siti", phone: "08123456780", totalSeats: 8, revenue: 0, rating: 4.5, tags: ["Murah", "Halal", "Cepat"], icon: "🍱", seatMap: {} },
+      { id: 3, name: "Food Court", location: "Student Center", owner: "Joko", phone: "08123456781", totalSeats: 20, revenue: 0, rating: 4.9, tags: ["AC", "Live Music", "20+ Tenant"], icon: "🏪", seatMap: {} },
+      { id: 4, name: "Kantin Kedokteran", location: "Fakultas Kedokteran", owner: "Dewi", phone: "08123456782", totalSeats: 6, revenue: 0, rating: 4.3, tags: ["Sehat", "Organik"], icon: "🥗", seatMap: {} },
+      { id: 5, name: "Noodle House", location: "Area Timur", owner: "Agus", phone: "08123456783", totalSeats: 15, revenue: 0, rating: 4.7, tags: ["Ramen", "Diskon"], icon: "🍜", seatMap: {} }
+    ],
+    bookings: [],
+    customers: [{ id: 1, name: "Budi Raharjo", nim: "21/456789/TK", wa: "08123456789", points: 0, bookings: [] }],
+    cashierVenueId: 1
+  };
+
+  let currentRole = "customer";
+  let currentCustomer = null;
+  let showHistory = false;
+  let selectedVenue = null;
+  let selectedSeat = null;
+
+  // Initialize seat maps
+  function initSeatMaps() {
+    db.venues.forEach(venue => {
+      if (!venue.seatMap || Object.keys(venue.seatMap).length === 0) {
+        venue.seatMap = {};
+        for (let i = 1; i <= venue.totalSeats; i++) {
+          let seatNum = "";
+          if (venue.id === 1) {
+            if (i <= 4) seatNum = "A" + i;
+            else if (i <= 8) seatNum = "B" + (i-4);
+            else seatNum = "C" + (i-8);
+          } else if (venue.id === 2) seatNum = "K" + i;
+          else if (venue.id === 3) seatNum = "FC" + i;
+          else if (venue.id === 4) seatNum = "M" + i;
+          else seatNum = "NH" + i;
+          venue.seatMap[seatNum] = "available";
+        }
+      }
+    });
+    saveDB();
+  }
+
+  function loadDB() {
+    const saved = localStorage.getItem('myqu_data');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      db = { ...db, ...parsed };
+    }
+    if (!db.cashierVenueId) db.cashierVenueId = 1;
+    initSeatMaps();
+    saveDB();
+  }
+
+  function saveDB() {
+    localStorage.setItem('myqu_data', JSON.stringify(db));
+  }
+
+  // Update seat availability based on today's confirmed bookings
+  function updateSeats() {
+    const today = new Date().toISOString().split('T')[0];
+    
+    db.venues.forEach(venue => {
+      Object.keys(venue.seatMap).forEach(seat => {
+        venue.seatMap[seat] = "available";
+      });
+    });
+    
+    const todayBookings = db.bookings.filter(b => 
+      b.tanggal === today && 
+      (b.status === "confirmed") && 
+      b.selectedSeat
+    );
+    
+    todayBookings.forEach(booking => {
+      const venue = db.venues.find(v => v.id === booking.venueId);
+      if (venue && venue.seatMap[booking.selectedSeat]) {
+        venue.seatMap[booking.selectedSeat] = "booked";
+      }
+    });
+    
+    saveDB();
+  }
+
+  function generateCode() {
+    return "MYQ-" + Math.random().toString(36).substring(2, 8).toUpperCase();
+  }
+
+  function showToast(message, isError = false) {
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.style.borderLeftColor = isError ? '#EF4444' : '#10B981';
+    toast.innerHTML = `<i class="fas ${isError ? 'fa-exclamation-triangle' : 'fa-check-circle'}"></i> ${message}`;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 2500);
+  }
+
+  function showNotification(booking) {
+    const notif = document.createElement('div');
+    notif.className = 'notification';
+    notif.innerHTML = `
+      <div style="font-weight:700; color:#F59E0B; margin-bottom:6px;">
+        <i class="fas fa-bell"></i> Booking Baru!
+      </div>
+      <div><strong>${booking.customerName}</strong> booking di <strong>${booking.venueName}</strong></div>
+      <div style="font-size:18px; font-weight:800; color:#10B981; margin-top:4px;">
+        🪑 Kursi: ${booking.selectedSeat}
+      </div>
+      <div style="font-size:10px; margin-top:6px;">Kode: ${booking.code}</div>
+    `;
+    notif.onclick = () => notif.remove();
+    document.body.appendChild(notif);
+    setTimeout(() => { if(notif.parentNode) notif.remove(); }, 5000);
+  }
+
+  // Create booking
+  function createBooking(customerId, venueId, name, nim, wa, tanggal, waktu, jumlah, seat, notes) {
+    const venue = db.venues.find(v => v.id === venueId);
+    if (!venue) return null;
+    
+    const existing = db.bookings.find(b => 
+      b.venueId === venueId && 
+      b.tanggal === tanggal && 
+      b.selectedSeat === seat && 
+      b.status === "confirmed"
+    );
+    if (existing) return null;
+    
+    const customer = db.customers.find(c => c.id === customerId);
+    const booking = {
+      id: Date.now(),
+      code: generateCode(),
+      customerId,
+      customerName: name,
+      nim,
+      wa,
+      venueId,
+      venueName: venue.name,
+      venueIcon: venue.icon,
+      tanggal,
+      waktu,
+      jumlah: parseInt(jumlah),
+      selectedSeat: seat,
+      notes: notes || "",
+      status: "pending",
+      createdAt: new Date().toISOString(),
+      amount: 5000
+    };
+    
+    db.bookings.push(booking);
+    
+    if (customer) {
+      customer.points = (customer.points || 0) + 5;
+      if (!customer.bookings) customer.bookings = [];
+      customer.bookings.push(booking.id);
+    }
+    
+    saveDB();
+    updateSeats();
+    
+    if (currentRole === 'cashier') {
+      showNotification(booking);
+    }
+    
+    return booking;
+  }
+
+  function confirmBooking(bookingId) {
+    const booking = db.bookings.find(b => b.id === bookingId);
+    if (booking && booking.status === "pending" && booking.venueId === db.cashierVenueId) {
+      booking.status = "confirmed";
+      booking.confirmedAt = new Date().toISOString();
+      const venue = db.venues.find(v => v.id === booking.venueId);
+      if (venue) venue.revenue += booking.amount;
+      saveDB();
+      updateSeats();
+      showToast(`✅ ${booking.customerName} sudah datang! Kursi ${booking.selectedSeat} terisi.`);
+      return true;
+    }
+    return false;
+  }
+
+  function completeBooking(bookingId) {
+    const booking = db.bookings.find(b => b.id === bookingId);
+    if (booking && booking.status === "confirmed" && booking.venueId === db.cashierVenueId) {
+      booking.status = "completed";
+      booking.completedAt = new Date().toISOString();
+      saveDB();
+      updateSeats();
+      showToast(`✅ ${booking.customerName} selesai! Kursi ${booking.selectedSeat} sudah tersedia.`);
+      return true;
+    }
+    return false;
+  }
+
+  function cancelBooking(bookingId) {
+    const booking = db.bookings.find(b => b.id === bookingId);
+    if (booking && booking.status === "pending" && booking.venueId === db.cashierVenueId) {
+      booking.status = "cancelled";
+      saveDB();
+      updateSeats();
+      showToast(`❌ Booking ${booking.customerName} dibatalkan`);
+      return true;
+    }
+    return false;
+  }
+
+  function resetSeat(venueId, seat) {
+    const venue = db.venues.find(v => v.id === venueId);
+    if (venue && venue.seatMap[seat]) {
+      venue.seatMap[seat] = "available";
+      saveDB();
+      showToast(`🪑 Kursi ${seat} sudah direset!`);
+      return true;
+    }
+    return false;
+  }
+
+  function resetAllSeats(venueId) {
+    const venue = db.venues.find(v => v.id === venueId);
+    if (venue) {
+      Object.keys(venue.seatMap).forEach(seat => {
+        venue.seatMap[seat] = "available";
+      });
+      saveDB();
+      showToast(`🏪 Semua kursi di ${venue.name} sudah direset!`);
+      return true;
+    }
+    return false;
+  }
+
+  function getCurrentCustomer() {
+    if (!currentCustomer && db.customers.length) currentCustomer = db.customers[0];
+    if (!currentCustomer) {
+      currentCustomer = { id: Date.now(), name: "Customer Baru", nim: "", wa: "", points: 0, bookings: [] };
+      db.customers.push(currentCustomer);
+      saveDB();
+    }
+    return currentCustomer;
+  }
+
+  // ==================== RENDER FUNCTIONS ====================
+  function renderApp() {
+    currentCustomer = getCurrentCustomer();
+    const container = document.getElementById('appContainer');
+    
+    if (currentRole === "customer") container.innerHTML = renderCustomer();
+    else if (currentRole === "cashier") container.innerHTML = renderCashier();
+    else container.innerHTML = renderAdmin();
+    
+    attachEvents();
+  }
+
+  function renderCustomer() {
+    const myBookings = db.bookings.filter(b => b.customerId === currentCustomer.id);
+    
+    return `
+      <div class="hero">
+        <h1><i class="fas fa-chair"></i> Booking Kursi Favoritmu</h1>
+        <p>Pilih venue → Pilih kursi → Booking → Langsung datangi venue!</p>
+      </div>
+      
+      <div class="stats-grid">
+        <div class="stat-card"><i class="fas fa-store"></i><div class="stat-number">${db.venues.length}</div><div class="stat-label">Venue</div></div>
+        <div class="stat-card"><i class="fas fa-calendar-check"></i><div class="stat-number">${myBookings.length}</div><div class="stat-label">Booking Saya</div></div>
+        <div class="stat-card"><i class="fas fa-star"></i><div class="stat-number">${currentCustomer.points}</div><div class="stat-label">Poin</div></div>
+      </div>
+      
+      <div style="background:var(--success-light); border-radius:24px; padding:12px 20px; margin-bottom:28px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+        <div><i class="fas fa-gift" style="color:#F59E0B;"></i> <strong>${currentCustomer.points} Poin</strong> - Setiap booking +5 poin!</div>
+        <button class="btn-outline" id="toggleHistoryBtn"><i class="fas fa-history"></i> ${showHistory ? '← Lihat Venue' : '📋 Booking Saya'}</button>
+      </div>
+      
+      ${!showHistory ? `
+        <div class="card-grid">
+          ${db.venues.map(v => `
+            <div class="card" onclick="openBookingModal(${v.id})">
+              <div style="font-size:48px;">${v.icon}</div>
+              <h3 style="margin-top:8px;">${v.name}</h3>
+              <p><i class="fas fa-location-dot"></i> ${v.location}</p>
+              <div style="margin:10px 0; display:flex; gap:8px; flex-wrap:wrap;">
+                ${v.tags.map(t => `<span style="background:rgba(255,255,255,0.1); padding:4px 12px; border-radius:20px; font-size:11px;">${t}</span>`).join('')}
+              </div>
+              <div style="display:flex; justify-content:space-between;">
+                <span><i class="fas fa-chair"></i> ${v.totalSeats} kursi</span>
+                <span>⭐ ${v.rating}</span>
+              </div>
+              <button class="btn-primary" style="margin-top:16px; width:100%;"><i class="fas fa-hand-pointer"></i> Booking Kursi</button>
+            </div>
+          `).join('')}
+        </div>
+      ` : `
+        <div class="card-grid">
+          ${myBookings.length ? myBookings.map(b => `
+            <div class="card">
+              <div style="font-size:40px;">${b.venueIcon}</div>
+              <h3>${b.venueName}</h3>
+              <p>📅 ${b.tanggal} | ⏰ ${b.waktu} | 👥 ${b.jumlah} orang</p>
+              <p><i class="fas fa-chair"></i> Kursi: <strong>${b.selectedSeat}</strong></p>
+              <p>Status: <span class="badge ${b.status === 'confirmed' ? 'badge-confirmed' : b.status === 'completed' ? 'badge-completed' : 'badge-pending'}">
+                ${b.status === 'confirmed' ? '✅ Sedang Nongki' : b.status === 'completed' ? '✓ Selesai' : '⏳ Menunggu Konfirmasi'}
+              </span></p>
+              <div style="background:#0A0F0D; padding:12px; border-radius:16px; margin-top:12px; text-align:center; font-family:monospace;">${b.code}</div>
+            </div>
+          `).join('') : '<div class="card" style="text-align:center;">✨ Belum ada booking. Booking kursi sekarang!</div>'}
+        </div>
+      `}
+    `;
+  }
+
+  function renderCashier() {
+    const venue = db.venues.find(v => v.id === db.cashierVenueId) || db.venues[0];
+    const pending = db.bookings.filter(b => b.venueId === venue.id && b.status === "pending");
+    const confirmed = db.bookings.filter(b => b.venueId === venue.id && b.status === "confirmed");
+    const completed = db.bookings.filter(b => b.venueId === venue.id && b.status === "completed");
+    const today = new Date().toISOString().split('T')[0];
+    
+    const seatsHtml = Object.entries(venue.seatMap).map(([seat, status]) => `
+      <div class="seat ${status === 'booked' ? 'seat-booked' : ''}" onclick="handleSeatClick('${seat}', '${status}')">
+        <div class="seat-number">${seat}</div>
+        <div class="seat-status">${status === 'booked' ? '🔴 Terisi' : '✅ Tersedia'}</div>
+      </div>
+    `).join('');
+    
+    return `
+      <div class="hero">
+        <h1><i class="fas fa-store"></i> Dashboard Kasir</h1>
+        <p>Kelola booking kursi | Konfirmasi kedatangan | Reset kursi</p>
+      </div>
+      
+      <div class="venue-selector">
+        <select id="cashierVenueSelect" onchange="changeCashierVenue(this.value)">
+          ${db.venues.map(v => `<option value="${v.id}" ${db.cashierVenueId === v.id ? 'selected' : ''}>${v.icon} ${v.name} - ${v.location}</option>`).join('')}
+        </select>
+        <button class="btn-warning" style="margin-top:12px; width:100%;" onclick="resetAllSeatsAction()"><i class="fas fa-trash-alt"></i> Reset Semua Kursi (Hari Baru)</button>
+      </div>
+      
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-number">${pending.length}</div><div class="stat-label">Menunggu</div></div>
+        <div class="stat-card"><div class="stat-number">${confirmed.length}</div><div class="stat-label">Sedang Nongki</div></div>
+        <div class="stat-card"><div class="stat-number">${completed.length}</div><div class="stat-label">Selesai</div></div>
+        <div class="stat-card"><div class="stat-number">Rp ${venue.revenue.toLocaleString()}</div><div class="stat-label">Pendapatan</div></div>
+      </div>
+      
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="incoming">📥 Booking Masuk (${pending.length})</button>
+        <button class="tab-btn" data-tab="active">🪑 Sedang Nongki (${confirmed.length})</button>
+        <button class="tab-btn" data-tab="seats">🗺️ Peta Kursi</button>
+        <button class="tab-btn" data-tab="history">📜 Riwayat</button>
+      </div>
+      
+      <div id="tabIncoming" class="tab-content active">
+        <div class="card-grid">
+          ${pending.length === 0 ? 
+            '<div class="card" style="text-align:center;"><i class="fas fa-inbox fa-3x" style="opacity:0.5;"></i><p style="margin-top:12px;">✨ Tidak ada booking masuk</p></div>' : 
+            pending.map(b => `
+              <div class="card">
+                <h3><i class="fas fa-user"></i> ${b.customerName}</h3>
+                <p><i class="fas fa-id-card"></i> ${b.nim}<br><i class="fab fa-whatsapp"></i> ${b.wa}<br>📅 ${b.tanggal} ⏰ ${b.waktu}<br>👥 ${b.jumlah} orang</p>
+                <p><i class="fas fa-chair" style="color:#F59E0B;"></i> Kursi: <strong>${b.selectedSeat}</strong></p>
+                <div style="background:#0A0F0D; padding:12px; border-radius:16px; margin:12px 0; text-align:center;">${b.code}</div>
+                <div style="display:flex; gap:8px;">
+                  <button class="btn-primary" style="flex:1;" onclick="confirmBookingAction(${b.id})"><i class="fas fa-check-circle"></i> Konfirmasi</button>
+                  <button class="btn-danger" style="flex:1;" onclick="cancelBookingAction(${b.id})"><i class="fas fa-times-circle"></i> Batal</button>
+                </div>
+              </div>
+            `).join('')}
+        </div>
+      </div>
+      
+      <div id="tabActive" class="tab-content">
+        <div class="card-grid">
+          ${confirmed.length === 0 ? 
+            '<div class="card" style="text-align:center;"><i class="fas fa-user-friends fa-3x" style="opacity:0.5;"></i><p style="margin-top:12px;">Tidak ada customer yang sedang nongki</p></div>' : 
+            confirmed.map(b => `
+              <div class="card">
+                <h3><i class="fas fa-user-check"></i> ${b.customerName}</h3>
+                <p>📅 ${b.tanggal} ⏰ ${b.waktu}<br>👥 ${b.jumlah} orang</p>
+                <p><i class="fas fa-chair"></i> Kursi: <strong>${b.selectedSeat}</strong></p>
+                <button class="btn-success" style="width:100%; margin-top:12px;" onclick="completeBookingAction(${b.id})"><i class="fas fa-check-double"></i> Selesai & Reset Kursi</button>
+              </div>
+            `).join('')}
+        </div>
+      </div>
+      
+      <div id="tabSeats" class="tab-content">
+        <div class="card">
+          <h3><i class="fas fa-chair"></i> Peta Kursi - ${today}</h3>
+          <div class="seat-legend">
+            <div class="legend-item"><div style="width:16px;height:16px;background:#1A2420;border-radius:4px;"></div> Tersedia</div>
+            <div class="legend-item"><div style="width:16px;height:16px;background:rgba(239,68,68,0.5);border-radius:4px;"></div> Terisi (klik reset)</div>
+          </div>
+          <div class="seats-grid">${seatsHtml}</div>
+          <p style="margin-top:16px; font-size:12px; color:var(--text-muted);"><i class="fas fa-info-circle"></i> Klik kursi merah untuk reset manual</p>
+        </div>
+      </div>
+      
+      <div id="tabHistory" class="tab-content">
+        <div class="card-grid">
+          ${completed.slice(-10).reverse().map(b => `
+            <div class="card">
+              <h3>${b.customerName}</h3>
+              <p>📅 ${b.tanggal} ${b.waktu}<br>🪑 ${b.selectedSeat}<br><i class="fas fa-check-double" style="color:#10B981;"></i> Selesai</p>
+              <p style="font-size:11px;">${b.code}</p>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderAdmin() {
+    return `
+      <div class="hero">
+        <h1><i class="fas fa-crown"></i> Admin Panel</h1>
+        <p>Kelola venue & pantau semua booking</p>
+      </div>
+      
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-number">${db.venues.length}</div><div class="stat-label">Venue</div></div>
+        <div class="stat-card"><div class="stat-number">${db.bookings.length}</div><div class="stat-label">Total Booking</div></div>
+        <div class="stat-card"><div class="stat-number">${db.customers.length}</div><div class="stat-label">Customer</div></div>
+        <div class="stat-card"><div class="stat-number">Rp ${db.venues.reduce((s, v) => s + v.revenue, 0).toLocaleString()}</div><div class="stat-label">Total Revenue</div></div>
+      </div>
+      
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="venues">🏪 Kelola Venue</button>
+        <button class="tab-btn" data-tab="bookings">📋 Semua Booking</button>
+        <button class="tab-btn" data-tab="customers">👥 Customers</button>
+      </div>
+      
+      <div id="tabVenues" class="tab-content active">
+        <div class="card-grid">
+          ${db.venues.map(v => `
+            <div class="card">
+              <div style="font-size:40px;">${v.icon}</div>
+              <h3>${v.name}</h3>
+              <p>📍 ${v.location}<br>👤 ${v.owner}<br>🪑 ${v.totalSeats} kursi<br>💰 Rp ${v.revenue.toLocaleString()}</p>
+              <button class="btn-danger" onclick="deleteVenue(${v.id})">Hapus Venue</button>
+            </div>
+          `).join('')}
+          <div class="card">
+            <h3>➕ Tambah Venue</h3>
+            <input type="text" id="newName" placeholder="Nama Venue" style="width:100%; margin:8px 0; padding:12px; border-radius:16px;">
+            <input type="text" id="newLocation" placeholder="Lokasi" style="width:100%; margin:8px 0; padding:12px; border-radius:16px;">
+            <input type="number" id="newSeats" placeholder="Jumlah Kursi" style="width:100%; margin:8px 0; padding:12px; border-radius:16px;">
+            <button class="btn-primary" onclick="addVenue()">Tambah Venue</button>
+          </div>
+        </div>
+      </div>
+      
+      <div id="tabBookings" class="tab-content">
+        <div class="card-grid">
+          ${db.bookings.slice().reverse().map(b => `
+            <div class="card">
+              <strong>${b.code}</strong><br>
+              ${b.customerName} - ${b.venueName}<br>
+              📅 ${b.tanggal} ${b.waktu}<br>
+              🪑 ${b.selectedSeat}<br>
+              Status: <span class="badge ${b.status === 'confirmed' ? 'badge-confirmed' : b.status === 'completed' ? 'badge-completed' : 'badge-pending'}">${b.status}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+      
+      <div id="tabCustomers" class="tab-content">
+        <div class="card-grid">
+          ${db.customers.map(c => `
+            <div class="card">
+              <i class="fas fa-user-graduate fa-2x"></i>
+              <h3>${c.name}</h3>
+              <p>🎓 ${c.nim}<br>📞 ${c.wa}<br>⭐ ${c.points} poin<br>📋 ${c.bookings?.length || 0} booking</p>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  // ==================== GLOBAL FUNCTIONS ====================
+  window.openBookingModal = (venueId) => {
+    selectedVenue = db.venues.find(v => v.id === venueId);
+    selectedSeat = null;
+    updateSeats();
+    
+    const seatsHtml = Object.entries(selectedVenue.seatMap).map(([seat, status]) => `
+      <div class="seat ${status === 'booked' ? 'seat-booked' : ''}" onclick="selectSeat('${seat}', this)">
+        <div class="seat-number">${seat}</div>
+        <div class="seat-status">${status === 'booked' ? 'Terisi' : 'Pilih'}</div>
+      </div>
+    `).join('');
+    
+    const modal = document.createElement('div');
+    modal.className = 'modal-overlay';
+    modal.id = 'bookingModal';
+    modal.innerHTML = `
+      <div class="modal">
+        <div class="modal-header">
+          <h3>${selectedVenue.icon} ${selectedVenue.name}</h3>
+          <button class="close-modal" onclick="closeModal()">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="seat-legend">
+            <div class="legend-item"><div style="width:16px;height:16px;background:#1A2420;border-radius:4px;"></div> Tersedia</div>
+            <div class="legend-item"><div style="width:16px;height:16px;background:#10B981;border-radius:4px;"></div> Dipilih</div>
+            <div class="legend-item"><div style="width:16px;height:16px;background:rgba(239,68,68,0.5);border-radius:4px;"></div> Terbooking</div>
+          </div>
+          <div class="seats-grid" id="seatGrid">${seatsHtml}</div>
+          <div class="form-group"><label>Nama Lengkap</label><input type="text" id="bookName" value="${currentCustomer.name}"></div>
+          <div class="form-group"><label>NIM</label><input type="text" id="bookNim" value="${currentCustomer.nim}"></div>
+          <div class="form-group"><label>WhatsApp</label><input type="text" id="bookWa" value="${currentCustomer.wa}"></div>
+          <div class="form-group"><label>Tanggal</label><input type="date" id="bookDate" value="${new Date().toISOString().split('T')[0]}"></div>
+          <div class="form-group"><label>Jam</label><div class="time-slots" id="timeSlots"></div></div>
+          <div class="form-group"><label>Jumlah Orang</label><select id="bookJumlah"><option>1</option><option>2</option><option>3</option><option>4</option><option>5+</option></select></div>
+          <button class="btn-primary" style="width:100%;" onclick="submitBooking()"><i class="fas fa-check-circle"></i> Booking Sekarang</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+    modal.classList.add('show');
+    
+    // Add time slots
+    const timeSlots = ['10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'];
+    const container = document.getElementById('timeSlots');
+    timeSlots.forEach(time => {
+      const slot = document.createElement('div');
+      slot.className = 'time-slot';
+      slot.textContent = time;
+      slot.onclick = () => {
+        document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('selected'));
+        slot.classList.add('selected');
+      };
+      container.appendChild(slot);
+    });
+  };
+
+  window.selectSeat = (seat, element) => {
+    if (element.classList.contains('seat-booked')) return;
+    document.querySelectorAll('#seatGrid .seat').forEach(s => s.classList.remove('seat-selected'));
+    element.classList.add('seat-selected');
+    selectedSeat = seat;
+  };
+
+  window.submitBooking = () => {
+    const name = document.getElementById('bookName').value;
+    const nim = document.getElementById('bookNim').value;
+    const wa = document.getElementById('bookWa').value;
+    const tanggal = document.getElementById('bookDate').value;
+    const waktu = document.querySelector('.time-slot.selected')?.textContent;
+    const jumlah = document.getElementById('bookJumlah').value;
+    
+    if (!name || !nim || !wa) return showToast("Lengkapi data diri!", true);
+    if (!waktu) return showToast("Pilih jam booking!", true);
+    if (!selectedSeat) return showToast("Pilih kursi terlebih dahulu!", true);
+    
+    const booking = createBooking(
+      currentCustomer.id, selectedVenue.id, name, nim, wa,
+      tanggal, waktu, jumlah, selectedSeat, ""
+    );
+    
+    if (booking) {
+      showToast(`✅ Booking berhasil! Kursi ${selectedSeat} - Kode: ${booking.code}`);
+      closeModal();
+      renderApp();
+    } else {
+      showToast("Maaf, kursi sudah terbooking untuk tanggal tersebut!", true);
+    }
+  };
+
+  window.closeModal = () => {
+    const modal = document.getElementById('bookingModal');
+    if (modal) modal.remove();
+  };
+
+  window.changeCashierVenue = (venueId) => {
+    db.cashierVenueId = parseInt(venueId);
+    saveDB();
+    renderApp();
+  };
+
+  window.handleSeatClick = (seat, status) => {
+    if (status === 'booked') {
+      if (confirm(`Reset kursi ${seat}? (Customer sudah selesai nongki)`)) {
+        resetSeat(db.cashierVenueId, seat);
+        renderApp();
+      }
+    }
+  };
+
+  window.resetAllSeatsAction = () => {
+    if (confirm("Reset semua kursi untuk hari baru?")) {
+      resetAllSeats(db.cashierVenueId);
+      renderApp();
+    }
+  };
+
+  window.confirmBookingAction = (id) => {
+    if (confirmBooking(id)) renderApp();
+  };
+
+  window.cancelBookingAction = (id) => {
+    if (cancelBooking(id)) renderApp();
+  };
+
+  window.completeBookingAction = (id) => {
+    if (confirm("Konfirmasi customer sudah selesai nongki?")) {
+      if (completeBooking(id)) renderApp();
+    }
+  };
+
+  window.deleteVenue = (id) => {
+    if (confirm("Hapus venue ini?")) {
+      db.venues = db.venues.filter(v => v.id !== id);
+      saveDB();
+      renderApp();
+      showToast("Venue dihapus!");
+    }
+  };
+
+  window.addVenue = () => {
+    const name = document.getElementById('newName')?.value;
+    const location = document.getElementById('newLocation')?.value;
+    const seats = parseInt(document.getElementById('newSeats')?.value) || 10;
+    
+    if (name && location) {
+      const newId = Date.now();
+      const seatMap = {};
+      for (let i = 1; i <= seats; i++) seatMap[`S${i}`] = "available";
+      
+      db.venues.push({
+        id: newId, name, location, owner: "Admin", phone: "", totalSeats: seats,
+        revenue: 0, rating: 4.0, tags: ["Baru"], icon: "🏪", seatMap
+      });
+      saveDB();
+      renderApp();
+      showToast("Venue ditambahkan!");
+    }
+  };
+
+  function attachEvents() {
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+        document.getElementById(`tab${btn.dataset.tab.charAt(0).toUpperCase() + btn.dataset.tab.slice(1)}`)?.classList.add('active');
+        document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+        btn.classList.add('active');
+      };
+    });
+    
+    const toggleBtn = document.getElementById('toggleHistoryBtn');
+    if (toggleBtn) {
+      toggleBtn.onclick = () => {
+        showHistory = !showHistory;
+        renderApp();
+      };
+    }
+  }
+
+  function switchRole(role) {
+    currentRole = role;
+    document.getElementById('currentRoleLabel').innerHTML = role === 'customer' ? 'Customer Mode' : role === 'cashier' ? 'Kasir Mode' : 'Admin Mode';
+    document.querySelectorAll('.role-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.role === role);
+    });
+    if (role === 'customer') showHistory = false;
+    renderApp();
+  }
+
+  document.querySelectorAll('.role-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchRole(btn.dataset.role));
+  });
+
+  loadDB();
+  updateSeats();
+  switchRole('customer');
+</script>
+</body>
+</html>
